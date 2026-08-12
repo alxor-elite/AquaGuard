@@ -1,0 +1,349 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   AquaGuard AI — Neobrutalist theme
+   Palette "Combo 04": Milano Red #A90E02 · Lemon Chiffon #FFFBD4 · Ink #000
+   Rules: flat fills only (no gradients, no blur), 3px black outlines,
+   hard offset shadows, heavy uppercase display type.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* Display font stack as a custom property, applied directly rather than
+       through a Tailwind utility, so it works in every layer. */
+    --font-display: 'Space Grotesk', 'Archivo', 'Inter', system-ui, sans-serif;
+
+    color-scheme: light;
+    --page: 255 251 212; /* Lemon Chiffon */
+    --surface: 255 254 242;
+    --surface-2: 247 241 188;
+    --ink: 0 0 0;
+    --ink-soft: 74 68 46;
+    --line: 0 0 0;
+    --shadow: 0 0 0;
+    --brand: 169 14 2; /* Milano Red */
+    --on-brand: 255 251 212;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --page: 20 17 11;
+    --surface: 34 30 22;
+    --surface-2: 45 40 29;
+    --ink: 255 251 212;
+    --ink-soft: 199 190 148;
+    --line: 255 251 212;
+    --shadow: 255 251 212;
+    --brand: 226 58 42;
+    --on-brand: 20 17 11;
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background-color: rgb(var(--page));
+    color: rgb(var(--ink));
+    overflow-x: clip;
+    font-weight: 500;
+  }
+
+  /* Flat halftone dot texture instead of the old ambient gradients. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgb(var(--ink) / 0.14) 1.4px, transparent 1.4px);
+    background-size: 22px 22px;
+    opacity: 0.55;
+  }
+  .dark body::before {
+    background-image: radial-gradient(rgb(var(--ink) / 0.1) 1.4px, transparent 1.4px);
+    opacity: 0.4;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Chunky enough to read as part of the design, not so chunky it competes
+     with the content. Nested scrollers get a slimmer, quieter treatment. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--surface-2));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--ink-soft));
+    border: 2px solid rgb(var(--surface-2));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--brand));
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::selection {
+    background: rgb(var(--brand));
+    color: rgb(var(--on-brand));
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* --------------------------------------------------------------------
+     The card primitive. Named `.glass` for continuity with the component
+     tree, but there is nothing glassy about it any more: flat fill,
+     3px ink outline, hard offset shadow.
+     -------------------------------------------------------------------- */
+  .glass {
+    background: rgb(var(--surface));
+    border: 3px solid rgb(var(--line));
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 0 rgb(var(--shadow));
+  }
+
+  .card-hover {
+    @apply transition-all duration-150;
+  }
+  .card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 0 rgb(var(--shadow));
+  }
+
+  .muted {
+    color: rgb(var(--ink-soft));
+  }
+
+  .hairline {
+    border-color: rgb(var(--line));
+  }
+
+  /* ---- Buttons: press-down interaction, never a gradient ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3.5 py-2 text-sm font-extrabold
+      uppercase tracking-wide transition-all duration-100 disabled:cursor-not-allowed disabled:opacity-40;
+    border: 3px solid rgb(var(--line));
+    box-shadow: 3px 3px 0 0 rgb(var(--shadow));
+  }
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 rgb(var(--shadow));
+  }
+  .btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 rgb(var(--shadow));
+  }
+  .btn:disabled {
+    box-shadow: 2px 2px 0 0 rgb(var(--shadow));
+  }
+
+  /* Primary = ink. The neutral, most-used action. */
+  .btn-primary {
+    @apply btn;
+    background: rgb(var(--ink));
+    color: rgb(var(--page));
+  }
+  .dark .btn-primary {
+    background: rgb(var(--surface-2));
+    color: rgb(var(--ink));
+  }
+
+  /* Ghost = paper. */
+  .btn-ghost {
+    @apply btn;
+    background: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: rgb(var(--surface-2));
+  }
+
+  /* Danger = Milano Red. Reserved for destructive + emergency actions. */
+  .btn-danger {
+    @apply btn;
+    background: rgb(var(--brand));
+    color: rgb(var(--on-brand));
+  }
+
+  .btn-brand {
+    @apply btn;
+    background: rgb(var(--brand));
+    color: rgb(var(--on-brand));
+  }
+
+  /* ---- Chips / tags ---- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px] font-extrabold uppercase tracking-wider;
+    border: 2px solid rgb(var(--line));
+    background: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
+
+  .num {
+    @apply font-mono font-bold tabular-nums;
+  }
+
+  /* Heavy display heading — the app's primary typographic voice. */
+  .display-title {
+    @apply font-bold uppercase;
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .skeleton {
+    border: 3px solid rgb(var(--line));
+    border-radius: 8px;
+    background: linear-gradient(
+      90deg,
+      rgb(var(--surface-2)) 25%,
+      rgb(var(--surface)) 37%,
+      rgb(var(--surface-2)) 63%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+
+  .thinking-dot {
+    animation: thinking-dot 1.2s infinite ease-in-out both;
+  }
+
+  /* Form controls inherit the same outline language. */
+  .nb-input {
+    background: rgb(var(--surface));
+    border: 3px solid rgb(var(--line));
+    border-radius: 10px;
+    color: rgb(var(--ink));
+    box-shadow: 2px 2px 0 0 rgb(var(--shadow));
+    font-weight: 600;
+  }
+  .nb-input::placeholder {
+    color: rgb(var(--ink-soft));
+    font-weight: 500;
+  }
+  .nb-input:focus {
+    outline: none;
+    box-shadow: 4px 4px 0 0 rgb(var(--brand));
+  }
+
+  /* Diagonal caution stripes — used on the SIMULATION MODE banner. */
+  .nb-stripes {
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgb(var(--brand) / 0.16) 0 10px,
+      transparent 10px 20px
+    );
+  }
+}
+
+/* ---- Leaflet, restyled ---- */
+.leaflet-container {
+  background: rgb(var(--surface-2));
+  font-family: inherit;
+  z-index: 0;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.35) contrast(1.05);
+}
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.9);
+}
+.leaflet-popup-content-wrapper {
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+  border-radius: 12px;
+  border: 3px solid rgb(var(--line));
+  box-shadow: 5px 5px 0 0 rgb(var(--shadow));
+}
+.leaflet-popup-content {
+  margin: 0;
+  width: 258px !important;
+}
+.leaflet-popup-tip {
+  background: rgb(var(--surface));
+  border: 3px solid rgb(var(--line));
+}
+.leaflet-popup-close-button {
+  color: rgb(var(--ink)) !important;
+  font-weight: 900 !important;
+  padding: 8px 8px 0 0 !important;
+}
+.leaflet-control-zoom a {
+  background: rgb(var(--surface)) !important;
+  color: rgb(var(--ink)) !important;
+  border: 3px solid rgb(var(--line)) !important;
+  font-weight: 900 !important;
+}
+.leaflet-control-zoom a:first-child {
+  border-bottom: 0 !important;
+}
+.leaflet-control-attribution {
+  background: rgb(var(--surface)) !important;
+  color: rgb(var(--ink-soft)) !important;
+  border: 2px solid rgb(var(--line)) !important;
+  font-size: 10px !important;
+  font-weight: 600;
+}
+.leaflet-control-attribution a {
+  color: rgb(var(--brand)) !important;
+}
+
+/* Zone markers: solid fill, hard black ring */
+.zone-marker {
+  background: transparent;
+  border: 0;
+}
+.zone-marker__dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 0 #000;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #000;
+}
+.zone-marker__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  animation: pulse-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
