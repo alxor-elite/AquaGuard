@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. That's it — no `.env`, no database, no API key.
+Open <https://aqua-guard-snowy.vercel.app/#/>. That's it — no `.env`, no database, no API key.
 
 ```bash
 npm run build     # production build into dist/
